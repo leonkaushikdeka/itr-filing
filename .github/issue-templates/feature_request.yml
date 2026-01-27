@@ -1,0 +1,64 @@
+name: Feature Request
+description: Suggest a new feature or enhancement
+labels: ["enhancement", "triage"]
+body:
+
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please fill out this form to help us understand your request.
+
+  - type: textarea
+    id: problem-description
+    attributes:
+      label: Problem Statement
+      description: What problem are you trying to solve? Why is this needed?
+      placeholder: "Describe the problem you're trying to solve..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed Solution
+      description: Describe your proposed solution. How should it work?
+      placeholder: "Describe your proposed solution..."
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: What alternatives have you considered?
+      placeholder: "Describe alternatives..."
+
+  - type: textarea
+    id: use-cases
+    attributes:
+      label: Use Cases
+      description: Who would benefit from this feature? What are the key use cases?
+      placeholder: "Describe the use cases..."
+
+  - type: checklist
+    id: requirements
+    attributes:
+      label: Requirements
+      options:
+        - label: This feature should be backward compatible
+        - label: This feature should be mobile-friendly
+        - label: This feature should be accessible
+        - label: This feature should be internationalized
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Add any other context, mockups, or references.
+      placeholder: "Any other relevant information..."
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I have read and agree to the Code of Conduct
+          required: true
