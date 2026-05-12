@@ -1,5 +1,10 @@
 import '@testing-library/jest-dom';
 
+jest.mock('@/lib/crypto', () => ({
+  encrypt: jest.fn((data: string) => Promise.resolve(data)),
+  decrypt: jest.fn((data: string) => Promise.resolve(data)),
+}));
+
 jest.mock('next/navigation', () => ({
   useRouter() {
     return {

@@ -479,6 +479,17 @@ body {
   font-weight: 600;
 }
 
+.field-error {
+  display: block;
+  color: #dc2626;
+  font-size: 0.8rem;
+  margin-top: 4px;
+}
+
+.input-error {
+  border-color: #dc2626 !important;
+}
+
 @media (max-width: 600px) {
   .form-grid {
     grid-template-columns: 1fr;

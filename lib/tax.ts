@@ -104,7 +104,7 @@ export function getAgeGroup(dob: string): string {
   if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
     age--;
   }
-  if (age >= 60) return "senior";
   if (age >= 80) return "super-senior";
+  if (age >= 60) return "senior";
   return "normal";
 }

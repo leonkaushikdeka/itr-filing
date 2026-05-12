@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { formatCurrency } from "@/lib/tax-calculator";
 import { DPDPA_CONSENTS, hasAllRequiredConsents, getAuditLog } from "@/lib/dpdpa";
+import { encrypt, decrypt } from "@/lib/crypto";
 
 interface ITRRecord {
   id: string;
@@ -25,33 +26,45 @@ export default function Home() {
 
   useEffect(() => {
     setMounted(true);
-    const saved = localStorage.getItem("itrList");
-    if (saved) {
-      setItrList(JSON.parse(saved));
-    }
+    (async () => {
+      const saved = localStorage.getItem("itrList");
+      if (saved) {
+        try {
+          const decrypted = await decrypt(saved);
+          setItrList(JSON.parse(decrypted));
+        } catch {
+          setItrList(JSON.parse(saved));
+        }
+      }
 
-    const requiredConsents = hasAllRequiredConsents();
-    if (!requiredConsents) {
-      setShowConsentModal(true);
-    }
+      const requiredConsents = await hasAllRequiredConsents();
+      if (!requiredConsents) {
+        setShowConsentModal(true);
+      }
 
-    const stored = localStorage.getItem("temp_consents");
-    if (stored) {
-      setConsents(JSON.parse(stored));
-    }
+      const stored = localStorage.getItem("temp_consents");
+      if (stored) {
+        try {
+          const decrypted = await decrypt(stored);
+          setConsents(JSON.parse(decrypted));
+        } catch {
+          setConsents(JSON.parse(stored));
+        }
+      }
 
-    const success = sessionStorage.getItem("itrSuccess");
-    if (success) {
-      setShowSuccess(true);
-      sessionStorage.removeItem("itrSuccess");
-      setTimeout(() => setShowSuccess(false), 5000);
-    }
+      const success = sessionStorage.getItem("itrSuccess");
+      if (success) {
+        setShowSuccess(true);
+        sessionStorage.removeItem("itrSuccess");
+        setTimeout(() => setShowSuccess(false), 5000);
+      }
+    })();
   }, []);
 
-  const handleConsentChange = (key: string, value: boolean) => {
+  const handleConsentChange = async (key: string, value: boolean) => {
     const newConsents = { ...consents, [key]: value };
     setConsents(newConsents);
-    localStorage.setItem("temp_consents", JSON.stringify(newConsents));
+    localStorage.setItem("temp_consents", await encrypt(JSON.stringify(newConsents)));
   };
 
   const saveConsents = () => {
@@ -63,9 +76,18 @@ export default function Home() {
     setShowConsentModal(false);
   };
 
-  const exportData = () => {
+  const exportData = async () => {
+    const stored = localStorage.getItem("itrList");
+    let itrRecords = [];
+    if (stored) {
+      try {
+        itrRecords = JSON.parse(await decrypt(stored));
+      } catch {
+        itrRecords = JSON.parse(stored);
+      }
+    }
     const data = {
-      itrRecords: itrList,
+      itrRecords,
       exportDate: new Date().toISOString(),
       dataRights: {
         rightToAccess: true,
@@ -73,7 +95,7 @@ export default function Home() {
         rightToErasure: true,
         rightToDataPortability: true,
       },
-      auditLog: getAuditLog(),
+      auditLog: await getAuditLog(),
     };
 
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -112,7 +134,7 @@ export default function Home() {
           Data Protection Notice
         </h4>
         <p>
-          Your data is protected under the Data Protection Act, 2023 (India's GDPR equivalent).
+          Your data is protected under the Data Protection Act, 2023 (India&apos;s GDPR equivalent).
           You have rights to access, rectify, export, and delete your data at any time.
         </p>
         <div className="data-rights">
@@ -282,7 +304,7 @@ export default function Home() {
             <h3>Privacy Policy & Data Protection</h3>
             <div style={{ fontSize: "0.875rem", color: "#475569", lineHeight: "1.8" }}>
               <h4 style={{ marginTop: "16px", marginBottom: "8px" }}>Data Protection Act, 2023 Compliance</h4>
-              <p>This portal complies with India's DPDPA 2023, which is India's equivalent of GDPR.</p>
+              <p>This portal complies with India&apos;s DPDPA 2023, which is India&apos;s equivalent of GDPR.</p>
 
               <h4 style={{ marginTop: "16px", marginBottom: "8px" }}>Your Rights</h4>
               <ul style={{ paddingLeft: "20px", marginBottom: "16px" }}>

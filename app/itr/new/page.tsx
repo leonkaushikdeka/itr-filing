@@ -17,6 +17,7 @@ import {
   Deductions80D,
   OtherDeductions,
 } from "@/lib/tax-calculator";
+import { encrypt, decrypt } from "@/lib/crypto";
 
 const assessmentYears = [
   { value: "2024-25", label: "FY 2024-25 (AY 2025-26)" },
@@ -37,6 +38,9 @@ export default function NewITR() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [regime, setRegime] = useState<"old" | "new">("old");
+
+  const [panError, setPanError] = useState("");
+  const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]$/;
 
   const [payer, setPayer] = useState<TaxPayerInfo>({
     name: "",
@@ -157,7 +161,17 @@ export default function NewITR() {
     setPayer({ ...payer, dob, ageGroup: getAgeGroupFromDOB(dob) });
   };
 
-  const handleSubmit = () => {
+  const handlePANChange = (pan: string) => {
+    const upper = pan.toUpperCase();
+    setPayer({ ...payer, pan: upper });
+    if (upper.length === 10 && !PAN_REGEX.test(upper)) {
+      setPanError("Invalid PAN format. Expected format: ABCDE1234F");
+    } else {
+      setPanError("");
+    }
+  };
+
+  const handleSubmit = async () => {
     const newITR = {
       id: `ITR${Date.now()}`,
       name: payer.name,
@@ -168,8 +182,16 @@ export default function NewITR() {
       createdAt: new Date().toISOString(),
     };
 
-    const existing = JSON.parse(localStorage.getItem("itrList") || "[]");
-    localStorage.setItem("itrList", JSON.stringify([newITR, ...existing]));
+    const stored = localStorage.getItem("itrList");
+    let existing = [];
+    if (stored) {
+      try {
+        existing = JSON.parse(await decrypt(stored));
+      } catch {
+        existing = JSON.parse(stored);
+      }
+    }
+    localStorage.setItem("itrList", await encrypt(JSON.stringify([newITR, ...existing])));
 
     sessionStorage.setItem("itrSuccess", "true");
     router.push("/");
@@ -215,10 +237,12 @@ export default function NewITR() {
               <input
                 type="text"
                 value={payer.pan}
-                onChange={(e) => setPayer({ ...payer, pan: e.target.value.toUpperCase() })}
+                onChange={(e) => handlePANChange(e.target.value)}
                 placeholder="ABCDE1234A"
                 maxLength={10}
+                className={panError ? "input-error" : ""}
               />
+              {panError && <span className="field-error">{panError}</span>}
             </div>
             <div className="form-group">
               <label>Date of Birth</label>
